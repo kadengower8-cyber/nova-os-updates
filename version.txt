@@ -1,2 +1,2 @@
-3.2
-Test update! If you can read this, software updates work.
+3.3
+Quick Settings! Swipe down from the top-left or top-right for Airplane, Wi-Fi, Focus, brightness and more. Swipe down from the top middle to peek at the lock screen, then swipe up to go right back.
