@@ -1,0 +1,2 @@
+3.1
+Real software updates are here! Nova can now download and install new versions by itself.
