@@ -1,2 +1,2 @@
-4.2
-Every app icon is now a detailed glossy picture, Sky is rebuilt with a smooth animated scene and a HUD weather card, more detail on the home screen, and Gilla is gone.
+5.0
+Nova OS 5.0 is HERE! Nova Island alerts at the top of the screen, an App Switcher (swipe up from the bottom and hold), Nova checks for updates by itself, and a brand-new Zen.
