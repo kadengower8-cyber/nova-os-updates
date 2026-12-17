@@ -1,2 +1,2 @@
-3.3.1
-Uses about 25 KB less memory, so Nova has more room to breathe. Everything looks and works the same.
+4.0
+The BIG one! New black boot screen with the Nova N emblem, accent colors in Settings > Display, 2 new wallpapers, a new lock screen and home glow, Blitz rebuilt, and 2 new games: Stack and Brick.
