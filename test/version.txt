@@ -1,0 +1,2 @@
+7.0.2
+TEST: auto-rollback (a new update that crashes in its first 30 seconds gets undone) + BOOT button shows the Guard screens for testers.
