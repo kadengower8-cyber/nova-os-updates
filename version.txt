@@ -1,2 +1,2 @@
-7.0
-Nova OS 7.0: a brand new look (home screen with widgets and a dock, lock screen, Control Center, app switcher, Settings tiles) and a REAL App Store - download new apps from the internet and earn Nova Coins to buy them!
+7.0.1
+Nova OS 7.0.1: Nova Guard - a repair screen if Nova keeps crashing while it starts, and a check that your Nova OS is an official copy.

@@ -1,0 +1,3 @@
+# Official Nova OS builds: version + fingerprint (the app's ELF SHA-256).
+# Nova OS 7.0.1+ checks that it's listed here. A line with just a star symbol turns the check off.
+7.0.1 4b49d4d4931fa2c7a5d60989825711a1c6ca19b2bc30b896c90f3400828ea1d6
