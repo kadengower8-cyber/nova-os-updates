@@ -1,0 +1,122 @@
+# STAR CATCH - drag the basket to catch the falling stars. Avoid the bombs!
+
+var bx = 120
+array ix 6
+array iy 6
+array iv 6
+array ik 6           # 0 star, 1 bomb
+var score = 0
+var lives = 3
+var best = load("best", 0)
+var state = 0        # 0 ready, 1 playing, 2 over
+var level = 1
+
+func drop
+  ix[n] = rnd(16, 224)
+  iy[n] = -rnd(10, 160)
+  iv[n] = 1.6 + rnd(0, 10) / 10 + level * 0.25
+  ik[n] = 0
+  if rnd(1, 100) < 20 + level * 2
+    ik[n] = 1
+  end
+end
+
+func newgame
+  score = 0
+  lives = 3
+  level = 1
+  for n = 0 to 5
+    drop
+  end
+end
+
+on start
+  speed 30
+  newgame
+end
+
+on tap
+  if state != 1
+    newgame
+    state = 1
+  end
+end
+
+on drag
+  bx = clamp(touchx, 24, 216)
+end
+
+func paint
+  bg rgb(4, 6, 24), rgb(30, 10, 50)
+  stars 40
+  rect 0, 250, 240, 20, rgb(20, 14, 40)
+  for n = 0 to 5
+    if iy[n] > -10
+      if ik[n] == 0
+        glow ix[n], iy[n], 10, gold
+        tri ix[n], iy[n] - 9, ix[n] - 8, iy[n] + 6, ix[n] + 8, iy[n] + 6, gold
+        tri ix[n], iy[n] + 9, ix[n] - 8, iy[n] - 4, ix[n] + 8, iy[n] - 4, gold
+      else
+        circle ix[n], iy[n], 8, rgb(60, 60, 70)
+        circle ix[n] - 2, iy[n] - 2, 2, gray
+        line ix[n] + 4, iy[n] - 7, ix[n] + 8, iy[n] - 12, orange
+        dot ix[n] + 9, iy[n] - 13, yellow
+      end
+    end
+  end
+  # the basket
+  round bx - 24, 232, 48, 14, 5, neon
+  rect bx - 20, 236, 40, 3, rgb(0, 120, 160)
+  ltext "SCORE " + score, 8, 12, 2, white
+  hearts = ""
+  for k = 1 to lives
+    hearts = hearts + "<3 "
+  end
+  rtext hearts, 232, 12, 2, pink
+  if state == 0
+    text "STAR CATCH", 120, 100, 4, gold
+    text "Drag the basket - avoid bombs", 120, 130, 1, white
+    text "Tap to start", 120, 150, 2, neon
+  end
+  if state == 2
+    round 30, 90, 180, 84, 12, rgb(40, 10, 30)
+    text "GAME OVER", 120, 110, 4, pink
+    text "Score " + score + "   Best " + best, 120, 138, 2, white
+    text "Tap to play again", 120, 158, 1, gray
+  end
+end
+
+on tick
+  if state == 1
+    for n = 0 to 5
+      iy[n] += iv[n]
+      if iy[n] > 226 and iy[n] < 246 and abs(ix[n] - bx) < 28
+        if ik[n] == 0
+          score += 1
+          if score % 15 == 0
+            level += 1
+            reward 2
+          end
+        else
+          lives -= 1
+        end
+        drop
+      elif iy[n] > 262
+        if ik[n] == 0
+          lives -= 1
+        end
+        drop
+      end
+    end
+    if lives <= 0
+      state = 2
+      if score > best
+        best = score
+        save "best", best
+        alert "NEW BEST IN STAR CATCH!", "Score: " + score
+        reward 5
+      end
+    end
+  end
+  paint
+end

@@ -1,0 +1,129 @@
+# NOVA BIRD - tap to flap through the neon gates!
+
+var by = 120
+var vy = 0
+var px = 260
+var gap = 96
+var gy = 130
+var score = 0
+var best = load("best", 0)
+var state = 0          # 0 ready, 1 flying, 2 crashed
+var passed = 0
+var deadat = 0
+array starx 30
+array stary 30
+
+on start
+  speed 30
+  for i = 0 to 29
+    starx[i] = rnd(0, 239)
+    stary[i] = rnd(0, 200)
+  end
+end
+
+func crash
+  state = 2
+  deadat = frame
+  if score > best
+    best = score
+    save "best", best
+    alert "NEW BEST IN NOVA BIRD!", "Score: " + score
+    reward 5
+  end
+end
+
+on tap
+  if state == 0
+    state = 1
+    vy = -5.2
+  elif state == 1
+    vy = -5.2
+  elif state == 2 and frame > deadat + 15
+    by = 120
+    vy = 0
+    px = 260
+    gy = 130
+    score = 0
+    passed = 0
+    state = 0
+  end
+end
+
+func paint
+  bg rgb(10, 6, 40), rgb(70, 20, 90)
+  # stars drifting slowly
+  for i = 0 to 29
+    x = starx[i] - (frame / 4) % 240
+    if x < 0
+      x += 240
+    end
+    dot x, stary[i], rgb(200, 200, 255)
+  end
+  # a city at the bottom
+  for k = 0 to 7
+    h = 20 + (k * 37) % 30
+    rect k * 30, 250 - h, 26, h + 20, rgb(20, 10, 50)
+    rect k * 30 + 6, 256 - h, 4, 4, rgb(255, 200, 90)
+  end
+  rect 0, 252, 240, 18, rgb(30, 14, 60)
+  line 0, 252, 239, 252, pink
+  # the gate
+  t = gy - gap / 2
+  b = gy + gap / 2
+  rect px, 0, 40, t, rgb(0, 60, 80)
+  rect px, b, 40, 252 - b, rgb(0, 60, 80)
+  box px, -1, 40, t + 1, neon
+  box px, b, 40, 252 - b, neon
+  rect px - 4, t - 10, 48, 10, neon
+  rect px - 4, b, 48, 10, neon
+  # the bird
+  glow 60, by, 14, gold
+  circle 60, by, 10, gold
+  circle 56, by + 3, 5, orange
+  circle 64, by - 3, 4, white
+  circle 65, by - 3, 2, black
+  tri 69, by, 78, by + 2, 69, by + 5, orange
+  text "" + score, 120, 30, 5, white
+  if state == 0
+    text "NOVA BIRD", 120, 90, 4, neon
+    text "Tap to flap", 120, 180, 2, white
+    text "Best: " + best, 120, 200, 2, gold
+  end
+  if state == 2
+    round 30, 96, 180, 84, 12, rgb(50, 10, 40)
+    text "CRASH!", 120, 116, 4, pink
+    text "Score " + score + "   Best " + best, 120, 144, 2, white
+    text "Tap to try again", 120, 164, 1, gray
+  end
+end
+
+on tick
+  if state == 1
+    vy += 0.36
+    by += vy
+    px -= 3
+    if px < -48
+      px = 250
+      gy = rnd(70, 190)
+      passed = 0
+    end
+    if passed == 0 and px + 40 < 50
+      passed = 1
+      score += 1
+      if score % 10 == 0
+        reward 3
+      end
+    end
+    if by > 242 or by < 0
+      crash
+    end
+    if px < 70 and px + 40 > 50
+      if by - 8 < gy - gap / 2 or by + 8 > gy + gap / 2
+        crash
+      end
+    end
+  elif state == 0
+    by = 120 + sin(frame * 6) * 8
+  end
+  paint
+end

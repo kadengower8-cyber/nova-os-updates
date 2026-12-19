@@ -1,0 +1,177 @@
+# SNAKE for Nova OS
+# Swipe to turn. Eat the glowing dots, grow longer, don't bite yourself!
+# (the walls wrap around to the other side)
+
+var cell = 15
+var cols = 16
+var rows = 16
+var top = 28
+array sx 256
+array sy 256
+var len = 3
+var dir = 1          # 0 up, 1 right, 2 down, 3 left
+var nextdir = 1
+var fx = 10
+var fy = 8
+var score = 0
+var best = load("best", 0)
+var alive = 1
+var started = 0
+
+func food
+  ok = 0
+  while ok == 0
+    fx = rnd(0, cols - 1)
+    fy = rnd(0, rows - 1)
+    ok = 1
+    for i = 0 to len - 1
+      if sx[i] == fx and sy[i] == fy
+        ok = 0
+      end
+    end
+  end
+end
+
+func reset
+  len = 3
+  for i = 0 to 2
+    sx[i] = 5 - i
+    sy[i] = 8
+  end
+  dir = 1
+  nextdir = 1
+  score = 0
+  alive = 1
+  food
+end
+
+func paint
+  bg rgb(6, 8, 22), rgb(16, 6, 34)
+  # the board + a faint grid of dots
+  for gx = 0 to cols - 1
+    for gy = 0 to rows - 1 step 2
+      dot gx * cell + 7, top + gy * cell + 7, rgb(30, 40, 80)
+    end
+  end
+  line 0, top - 2, 239, top - 2, neon
+  line 0, top + rows * cell + 1, 239, top + rows * cell + 1, pink
+  # the food
+  glow fx * cell + 7, top + fy * cell + 7, 12, pink
+  circle fx * cell + 7, top + fy * cell + 7, 5, pink
+  circle fx * cell + 6, top + fy * cell + 6, 2, white
+  # the snake (it fades from neon to pink)
+  for i = len - 1 to 0 step -1
+    c = mix(neon, pink, i / len)
+    round sx[i] * cell + 1, top + sy[i] * cell + 1, cell - 2, cell - 2, 4, c
+  end
+  # eyes
+  ex = sx[0] * cell + 7
+  ey = top + sy[0] * cell + 7
+  circle ex - 3, ey - 2, 2, white
+  circle ex + 3, ey - 2, 2, white
+  # score
+  ltext "SCORE " + score, 8, 13, 2, white
+  rtext "BEST " + best, 232, 13, 2, gold
+  if started == 0
+    round 30, 100, 180, 70, 12, rgb(20, 20, 50)
+    text "SNAKE", 120, 120, 4, neon
+    text "Swipe to turn - tap to start", 120, 152, 1, white
+  end
+  if alive == 0
+    round 30, 96, 180, 80, 12, rgb(50, 10, 30)
+    text "GAME OVER", 120, 116, 4, pink
+    text "Score: " + score, 120, 142, 2, white
+    text "Tap to play again", 120, 162, 1, gray
+  end
+end
+
+on start
+  reset
+  speed 140
+  paint
+end
+
+on swipe
+  if swipe == "up" and dir != 2
+    nextdir = 0
+  elif swipe == "right" and dir != 3
+    nextdir = 1
+  elif swipe == "down" and dir != 0
+    nextdir = 2
+  elif swipe == "left" and dir != 1
+    nextdir = 3
+  end
+end
+
+on tap
+  if alive == 0
+    reset
+  end
+  started = 1
+end
+
+on tick
+  if alive == 1 and started == 1
+    dir = nextdir
+    hx = sx[0]
+    hy = sy[0]
+    if dir == 0
+      hy -= 1
+    elif dir == 1
+      hx += 1
+    elif dir == 2
+      hy += 1
+    else
+      hx -= 1
+    end
+    if hx < 0
+      hx = cols - 1
+    end
+    if hx >= cols
+      hx = 0
+    end
+    if hy < 0
+      hy = rows - 1
+    end
+    if hy >= rows
+      hy = 0
+    end
+    for i = 0 to len - 2
+      if sx[i] == hx and sy[i] == hy
+        alive = 0
+      end
+    end
+    if alive == 1
+      grow = 0
+      if hx == fx and hy == fy
+        grow = 1
+        score += 1
+        if len < 250
+          len += 1
+        end
+      end
+      i = len - 1
+      while i > 0
+        sx[i] = sx[i - 1]
+        sy[i] = sy[i - 1]
+        i -= 1
+      end
+      sx[0] = hx
+      sy[0] = hy
+      if grow == 1
+        food
+        if score % 5 == 0
+          reward 2
+        end
+      end
+    else
+      if score > best
+        best = score
+        save "best", best
+        alert "NEW BEST IN SNAKE!", "Score: " + score
+        reward 5
+      end
+    end
+    paint
+  end
+end

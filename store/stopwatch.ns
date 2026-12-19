@@ -1,0 +1,104 @@
+# STOPWATCH - tap START / STOP. LAP saves a time, RESET clears it.
+
+var running = 0
+var t0 = 0
+var acc = 0
+array laps 4
+var nl = 0
+var now = 0
+
+func fmt
+  ms = int(v)
+  m = int(ms / 60000)
+  s = int(ms / 1000) % 60
+  c = int(ms / 10) % 100
+  ss = "" + s
+  if s < 10
+    ss = "0" + s
+  end
+  cc = "" + c
+  if c < 10
+    cc = "0" + c
+  end
+  out = m + ":" + ss + "." + cc
+end
+
+func paint
+  bg rgb(4, 12, 30), rgb(2, 4, 12)
+  now = acc
+  if running == 1
+    now = acc + time() - t0
+  end
+  # a ring that goes around once a minute
+  a = (now / 1000 % 60) * 6
+  ring 120, 92, 70, rgb(30, 40, 80)
+  ring 120, 92, 71, rgb(30, 40, 80)
+  for k = 0 to 59
+    an = k * 6
+    c = rgb(40, 50, 90)
+    if an <= a
+      c = mix(neon, pink, k / 60)
+    end
+    line 120 + sin(an) * 62, 92 - cos(an) * 62, 120 + sin(an) * 70, 92 - cos(an) * 70, c
+  end
+  v = now
+  fmt
+  text out, 120, 92, 5, white
+  # buttons
+  bc = green
+  bt = "START"
+  if running == 1
+    bc = red
+    bt = "STOP"
+  end
+  round 20, 176, 96, 34, 10, bc
+  text bt, 68, 193, 3, black
+  round 124, 176, 96, 34, 10, rgb(40, 40, 80)
+  lt = "RESET"
+  if running == 1
+    lt = "LAP"
+  end
+  text lt, 172, 193, 3, white
+  for k = 0 to nl - 1
+    v = laps[k]
+    fmt
+    ltext "Lap " + (k + 1), 30, 228 + k * 11, 1, gray
+    rtext out, 210, 228 + k * 11, 1, neon
+  end
+end
+
+on start
+  speed 50
+  paint
+end
+
+on tap
+  if tapy > 170 and tapy < 216
+    if tapx < 120
+      if running == 1
+        acc = acc + time() - t0
+        running = 0
+      else
+        t0 = time()
+        running = 1
+      end
+    else
+      if running == 1
+        if nl < 4
+          laps[nl] = acc + time() - t0
+          nl += 1
+        end
+      else
+        acc = 0
+        nl = 0
+      end
+    end
+    paint
+  end
+end
+
+on tick
+  if running == 1
+    paint
+  end
+end

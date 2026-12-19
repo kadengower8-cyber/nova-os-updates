@@ -1,0 +1,98 @@
+# DICE - tap anywhere to roll two dice
+
+var d1 = 3
+var d2 = 5
+var rolling = 0
+var t = 0
+var rolls = 0
+var dx = 0
+var dy = 0
+var dn = 1
+var spin = 0
+
+func pip
+  circle dx + px, dy + py, 7, rgb(20, 20, 40)
+end
+
+func die
+  round dx - 2, dy + 4, 84, 84, 14, rgb(0, 0, 0)
+  round dx, dy, 80, 80, 14, white
+  box dx + 3, dy + 3, 74, 74, rgb(220, 220, 240)
+  if dn == 1 or dn == 3 or dn == 5
+    px = 40
+    py = 40
+    pip
+  end
+  if dn >= 2
+    px = 18
+    py = 18
+    pip
+    px = 62
+    py = 62
+    pip
+  end
+  if dn >= 4
+    px = 62
+    py = 18
+    pip
+    px = 18
+    py = 62
+    pip
+  end
+  if dn == 6
+    px = 18
+    py = 40
+    pip
+    px = 62
+    py = 40
+    pip
+  end
+end
+
+on start
+  speed 60
+end
+
+on draw
+  bg rgb(10, 30, 30), rgb(4, 10, 20)
+  text "DICE", 120, 24, 4, neon
+  wob = 0
+  if rolling == 1
+    wob = rnd(-6, 6)
+  end
+  dx = 22
+  dy = 70 + wob
+  dn = d1
+  die
+  dx = 138
+  dy = 70 - wob
+  dn = d2
+  die
+  if rolling == 0
+    text "" + (d1 + d2), 120, 196, 5, white
+    if d1 == d2
+      text "DOUBLES!", 120, 226, 3, gold
+    end
+  end
+  text "Tap to roll", 120, 254, 1, gray
+end
+
+on tap
+  if rolling == 0
+    rolling = 1
+    t = 0
+  end
+end
+
+on tick
+  if rolling == 1
+    t += 1
+    d1 = rnd(1, 6)
+    d2 = rnd(1, 6)
+    if t > 12
+      rolling = 0
+      rolls += 1
+    end
+    redraw
+  end
+end

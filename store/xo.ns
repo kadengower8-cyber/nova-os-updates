@@ -1,0 +1,162 @@
+# XO - tic tac toe against Nova. You're X. Can you beat it?
+
+array b 9
+array L 24
+var over = 0
+var w = 0
+var wins = load("wins", 0)
+var msg = "YOUR TURN"
+
+func setlines
+  L[0] = 0
+  L[1] = 1
+  L[2] = 2
+  L[3] = 3
+  L[4] = 4
+  L[5] = 5
+  L[6] = 6
+  L[7] = 7
+  L[8] = 8
+  L[9] = 0
+  L[10] = 3
+  L[11] = 6
+  L[12] = 1
+  L[13] = 4
+  L[14] = 7
+  L[15] = 2
+  L[16] = 5
+  L[17] = 8
+  L[18] = 0
+  L[19] = 4
+  L[20] = 8
+  L[21] = 2
+  L[22] = 4
+  L[23] = 6
+end
+
+# sets w: 0 nobody yet, 1 you, 2 Nova, 3 a tie
+func winner
+  w = 0
+  for k = 0 to 7
+    a = b[L[k * 3]]
+    if a != 0 and a == b[L[k * 3 + 1]] and a == b[L[k * 3 + 2]]
+      w = a
+    end
+  end
+  if w == 0
+    w = 3
+    for k = 0 to 8
+      if b[k] == 0
+        w = 0
+      end
+    end
+  end
+end
+
+func cpu
+  mv = -1
+  # 1: win if it can, 2: block you
+  for who = 2 to 1 step -1
+    for c = 0 to 8
+      if mv < 0 and b[c] == 0
+        b[c] = who
+        winner
+        b[c] = 0
+        if w == who
+          mv = c
+        end
+      end
+    end
+  end
+  # 3: the middle, 4: a corner, 5: anything
+  if mv < 0 and b[4] == 0
+    mv = 4
+  end
+  tries = 0
+  while mv < 0 and tries < 30
+    c = rnd(0, 8)
+    if b[c] == 0 and (c % 2 == 0 or tries > 12)
+      mv = c
+    end
+    tries += 1
+  end
+  if mv >= 0
+    b[mv] = 2
+  end
+end
+
+func paint
+  bg rgb(14, 6, 30), rgb(4, 4, 14)
+  text "XO", 120, 22, 4, neon
+  rtext "WINS " + wins, 232, 22, 1, gold
+  for i = 1 to 2
+    line 30 + i * 60, 50, 30 + i * 60, 230, rgb(70, 70, 130)
+    line 30, 50 + i * 60, 210, 50 + i * 60, rgb(70, 70, 130)
+  end
+  for c = 0 to 8
+    cx = 60 + (c % 3) * 60
+    cy = 80 + int(c / 3) * 60
+    if b[c] == 1
+      line cx - 16, cy - 16, cx + 16, cy + 16, neon
+      line cx - 15, cy - 16, cx + 17, cy + 16, neon
+      line cx + 16, cy - 16, cx - 16, cy + 16, neon
+      line cx + 17, cy - 16, cx - 15, cy + 16, neon
+    end
+    if b[c] == 2
+      ring cx, cy, 18, pink
+      ring cx, cy, 17, pink
+      ring cx, cy, 16, pink
+    end
+  end
+  text msg, 120, 252, 2, white
+end
+
+func reset
+  for c = 0 to 8
+    b[c] = 0
+  end
+  over = 0
+  msg = "YOUR TURN"
+end
+
+on start
+  setlines
+  reset
+  paint
+end
+
+on tap
+  if over == 1
+    reset
+    paint
+  else
+    c = -1
+    if tapx > 30 and tapx < 210 and tapy > 50 and tapy < 230
+      c = int((tapx - 30) / 60) + int((tapy - 50) / 60) * 3
+    end
+    if c >= 0
+      if b[c] == 0
+        b[c] = 1
+        winner
+        if w == 0
+          cpu
+          winner
+        end
+        if w == 1
+          msg = "YOU WIN! Tap to play again"
+          wins += 1
+          save "wins", wins
+          reward 3
+        elif w == 2
+          msg = "NOVA WINS. Tap to play again"
+        elif w == 3
+          msg = "A TIE. Tap to play again"
+        end
+        if w != 0
+          over = 1
+        end
+        paint
+      end
+    end
+  end
+end

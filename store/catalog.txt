@@ -1,0 +1,10 @@
+# Nova OS Store - one app per line:
+# id|Name|price in Nova Coins|color (RRGGBB)|made by|what it does
+snake|Snake|40|30E080|Nova Team|Swipe to turn, eat the dots, grow long
+bird|Nova Bird|60|FFC83C|Nova Team|Tap to flap through the neon gates
+catch|Star Catch|50|A050FF|Nova Team|Catch falling stars, dodge the bombs
+xo|XO|30|FF50D2|Nova Team|Tic tac toe against Nova - can you win?
+paint|Neon Paint|0|00E1FF|Nova Team|Draw glowing pictures with your finger
+dice|Dice|0|20C0B0|Nova Team|Roll two dice - great for board games
+stopwatch|Stopwatch|0|0A84FF|Nova Team|Time anything, with laps
+clicker|Clicker|0|FF9F0A|Nova Team|Tap the coin - 100 taps = 5 Nova Coins

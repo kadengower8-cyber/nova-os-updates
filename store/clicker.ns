@@ -1,0 +1,46 @@
+# CLICKER - tap the big coin! Every 100 taps gives you 5 Nova Coins.
+
+var taps = load("taps", 0)
+var pop = 0
+var msg = ""
+
+on draw
+  bg rgb(30, 20, 4), rgb(6, 4, 20)
+  text "CLICKER", 120, 24, 4, gold
+  r = 62 + pop
+  glow 120, 130, r + 16, gold
+  circle 120, 130, r, rgb(255, 200, 60)
+  circle 120, 130, r - 10, rgb(200, 140, 20)
+  circle 120, 130, r - 16, rgb(255, 210, 80)
+  text "" + taps, 120, 130, 5, rgb(90, 50, 0)
+  next = 100 - taps % 100
+  text next + " more taps for 5 coins", 120, 222, 2, white
+  text msg, 120, 248, 2, neon
+end
+
+on start
+  speed 40
+end
+
+on tap
+  if dist(tapx, tapy, 120, 130) < 80
+    taps += 1
+    pop = 8
+    if taps % 10 == 0
+      save "taps", taps
+    end
+    if taps % 100 == 0
+      reward 5
+      msg = "+5 Nova Coins!"
+      alert "CLICKER", "+5 Nova Coins for 100 taps!"
+    end
+    redraw
+  end
+end
+
+on tick
+  if pop > 0
+    pop -= 2
+    redraw
+  end
+end

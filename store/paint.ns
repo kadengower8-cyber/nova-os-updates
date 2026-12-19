@@ -1,0 +1,73 @@
+# NEON PAINT - drag your finger to draw. Tap a color at the top.
+# The X clears the picture.
+
+array pal 8
+var col = 0
+var lastx = -1
+var lasty = -1
+var thick = 1
+
+func bar
+  rect 0, 0, 240, 34, rgb(16, 16, 40)
+  line 0, 34, 239, 34, rgb(60, 60, 110)
+  for i = 0 to 7
+    circle 16 + i * 26, 17, 10, pal[i]
+    if pal[i] == col
+      ring 16 + i * 26, 17, 13, white
+    end
+  end
+  ring 222, 17, 11, gray
+  line 217, 12, 227, 22, white
+  line 227, 12, 217, 22, white
+end
+
+on start
+  pal[0] = neon
+  pal[1] = pink
+  pal[2] = yellow
+  pal[3] = lime
+  pal[4] = orange
+  pal[5] = violet
+  pal[6] = white
+  pal[7] = red
+  col = neon
+  bg rgb(8, 8, 20)
+  text "Drag to draw!", 120, 150, 3, rgb(60, 60, 110)
+  bar
+end
+
+func brush
+  line lastx, lasty, touchx, touchy, col
+  line lastx + 1, lasty, touchx + 1, touchy, col
+  line lastx, lasty + 1, touchx, touchy + 1, col
+  line lastx + 1, lasty + 1, touchx + 1, touchy + 1, col
+end
+
+on tap
+  lastx = -1
+  if tapy < 34
+    if tapx > 208
+      bg rgb(8, 8, 20)
+    else
+      k = int((tapx - 3) / 26)
+      col = pal[clamp(k, 0, 7)]
+    end
+    bar
+  else
+    lastx = tapx
+    lasty = tapy
+    circle tapx, tapy, 2, col
+  end
+end
+
+on drag
+  if touchy > 36 and lastx >= 0
+    brush
+    lastx = touchx
+    lasty = touchy
+  end
+end
+
+on release
+  lastx = -1
+end
